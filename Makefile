@@ -764,9 +764,11 @@ endif
 ifeq ($(cc-name),clang)
 # Enable hot cold split optimization
 KBUILD_CFLAGS	+= -mllvm -hot-cold-split=true
-# Enable MLGO optimizations for register allocation
+# Enable MLGO optimizations for register allocation only when clang supports it
+ifeq ($(call try-run, $(CC) $(CLANG_FLAGS) -O2 -mllvm -regalloc-enable-advisor=release -c -x c /dev/null -o "$$TMP",y,n),y)
 KBUILD_CFLAGS	+= -mllvm -regalloc-enable-advisor=release
 LDFLAGS			+= -mllvm -regalloc-enable-advisor=release
+endif
 endif
 
 # Tell gcc to never replace conditional load with a non-conditional one
